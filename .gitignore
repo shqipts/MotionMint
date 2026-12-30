@@ -1,0 +1,13 @@
+QA/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+*.ipa
+*.p12
+*.mobileprovision
+*.mp4
+*.mov
+*.tendies
+.env*

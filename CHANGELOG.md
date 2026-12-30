@@ -1,5 +1,11 @@
 # MotionMint releases
 
+## 1.5 (build 6)
+
+- Preview supported videos from a public X post and select one, several, or all.
+- Save each original download to Photos before converting it to a Live Photo or `.tendies` file.
+- Share multiple exported files together or select one video for manual editing.
+
 ## 1.4 (build 5)
 
 - Choose a video from Photo Library, Files or a URL.

@@ -2,13 +2,13 @@
 
 Convert video on iPhone to a Live Photo or a looping `.tendies` wallpaper file. Choose a clip, trim it and preview the source. Save Live Photos to Photos, or use the share sheet to save a silent `.tendies` file to Files (up to 10 seconds). The app does not install wallpaper packages. Lock Screen motion depends on iOS.
 
-## Getting started with 1.4
+## Getting started with 1.5
 
 The release IPA is unsigned. Sign it with your own credentials before installing on an iPhone running iOS 16 or later.
 
 1. Select **Live Photo** or **.tendies file** before importing.
 2. Tap **Choose a video** (or **Change**). Pick **Photo Library**, **Files**, or **From URL**.
-3. For a link, paste a direct HTTPS MP4/MOV URL or a public X/Twitter post URL. Leave **Convert automatically** on and tap **Download & Convert**. To select a different segment first, turn it off and tap **Download & Edit**. Use **Cancel** to stop the download.
+3. Paste a direct HTTPS MP4/MOV or public X post link and tap **Find videos**. All available videos are selected by default. Tap thumbnails to change the selection, then **Save & Convert**. Each downloaded original is saved to Photos before conversion, even for `.tendies`. Stopping does not remove saved originals. For manual trimming, select just one video, turn off **Convert automatically**, and tap **Save & Edit**.
 4. For local clips or manual editing, set the start and length, preview the source, then tap the save or export button.
 
 ### Outputs
@@ -19,7 +19,7 @@ The release IPA is unsigned. Sign it with your own credentials before installing
 
 ### Privacy and troubleshooting
 
-Conversion runs on the device. URL imports require internet access. For X links the app sends the post ID to FxTwitter and downloads the first available video from video.twimg.com. It does not sign in to X. Private, unavailable or unsupported posts may fail. Only download media you have permission to use.
+Conversion runs on the device. For X links, MotionMint sends the post ID to FxTwitter, loads thumbnails from pbs.twimg.com and downloads selected videos from video.twimg.com. It does not sign in to X. Private or unavailable posts may fail. Only download media you have permission to use.
 
 Downloads are limited to 250 MB. Use an actual video URL, not a webpage or streaming playlist. If a link fails, try a local copy through Files. Clips must be playable and at least half a second long.
 

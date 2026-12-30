@@ -84,7 +84,7 @@ struct Studio:View {
         }
         .sheet(isPresented:$download,onDismiss:{
             if let (url,auto)=received {received=nil;Task {await load(nil,local:url,auto:auto)}}
-        }) { Downloader(tend:tend){url,auto in received=(url,auto)} }
+        }) { Downloader(tend:tend,wall:wall,span:span,audio:audio){url,auto in received=(url,auto)} }
         .onChange(of:picked) { item in if let item { Task { await load(item) } } }
         .alert(saved ? "Saved to Photos" : "MotionMint",isPresented:Binding(get:{!message.isEmpty},set:{if !$0 {message = ""}})) {Button("OK") {message = ""}} message:{Text(message)}
     }

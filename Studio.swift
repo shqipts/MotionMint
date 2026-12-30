@@ -25,6 +25,10 @@ struct ShareFile:UIViewControllerRepresentable {
  func updateUIViewController(_ controller:UIActivityViewController,context:Context){}
 }
 struct Studio:View {
+    @State private var photos=false
+    @State private var files=false
+    @State private var download=false
+    @State private var received:(URL,Bool)?
     @State private var tend = false
     @State private var exported:Exported?
     @State private var work:URL?
@@ -71,11 +75,25 @@ struct Studio:View {
             if !busy.isEmpty { Color.black.opacity(0.56).ignoresSafeArea(); ProgressView(busy).padding(30).background(.regularMaterial,in:RoundedRectangle(cornerRadius:20)) }
         }.tint(accent)
         .sheet(item:$exported,onDismiss:{if let work {try? FileManager.default.removeItem(at:work)};work=nil}) { item in ShareFile(file:item.url) }
+        .photosPicker(isPresented:$photos,selection:$picked,matching:.videos,preferredItemEncoding:.current)
+        .fileImporter(isPresented:$files,allowedContentTypes:[.movie]) { result in
+            switch result {
+            case .success(let url): Task {await load(nil,file:url)}
+            case .failure(let error): saved=false;message=error.localizedDescription
+            }
+        }
+        .sheet(isPresented:$download,onDismiss:{
+            if let (url,auto)=received {received=nil;Task {await load(nil,local:url,auto:auto)}}
+        }) { Downloader(tend:tend){url,auto in received=(url,auto)} }
         .onChange(of:picked) { item in if let item { Task { await load(item) } } }
         .alert(saved ? "Saved to Photos" : "MotionMint",isPresented:Binding(get:{!message.isEmpty},set:{if !$0 {message = ""}})) {Button("OK") {message = ""}} message:{Text(message)}
     }
     var picker:some View {
-        PhotosPicker(selection:$picked,matching:.videos,preferredItemEncoding:.current) {
+        Menu {
+            Button {photos=true} label:{Label("Photo Library",systemImage:"photo.on.rectangle")}
+            Button {files=true} label:{Label("Files",systemImage:"folder")}
+            Button {player.pause();download=true} label:{Label("From URL",systemImage:"link")}
+        } label: {
             Label(source == nil ? "Choose a video" : "Change",systemImage:"photo.on.rectangle").font(.headline).padding(.horizontal,16).padding(.vertical,12).background(accent,in:Capsule()).foregroundStyle(.black)
         }
     }
@@ -120,12 +138,16 @@ struct Studio:View {
         start = min(start,max(0,duration-length));key = wall ? 0 : length/2
         player.isMuted = tend || wall || !audio;showKey()
     }
-    @MainActor func load(_ item:PhotosPickerItem) async {
+    @MainActor func load(_ item:PhotosPickerItem?,file:URL?=nil,local:URL?=nil,auto:Bool=false) async {
         guard busy.isEmpty else {return};busy = "Opening video…";player.pause();saved = false
         defer {busy = "";picked = nil}
         var pending:URL?
         do {
-            guard let clip = try await item.loadTransferable(type:Clip.self) else {throw Problem("Choose a video available in Photos.")}
+            let clip:Clip
+            if let local {clip=Clip(url:local)}
+            else if let file {clip=Clip(url:try await MediaInput.copyFile(file))}
+            else if let item,let selected=try await item.loadTransferable(type:Clip.self){clip=selected}
+            else {throw Problem("Choose a video available in Photos.")}
             pending = clip.url
             let asset = AVURLAsset(url:clip.url)
             let seconds = try await asset.load(.duration).seconds
@@ -134,6 +156,7 @@ struct Studio:View {
             let old = source;source = clip.url;duration = seconds;start = 0;if seconds < 2 {wall=false}
             player.replaceCurrentItem(with:AVPlayerItem(asset:asset));configure()
             if let old {try? FileManager.default.removeItem(at:old)}
+            if auto {busy="";await save()}
         } catch { if let pending {try? FileManager.default.removeItem(at:pending)};message = error.localizedDescription }
     }
     @MainActor func save() async {

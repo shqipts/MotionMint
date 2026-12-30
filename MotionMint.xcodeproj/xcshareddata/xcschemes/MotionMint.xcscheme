@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FDC7742A65FEBBEA2FF68B8A"
+               BlueprintIdentifier = "DEF7E2B6E5A0B0DD9D4801D4"
                BuildableName = "MotionMint.app"
                BlueprintName = "MotionMint"
                ReferencedContainer = "container:MotionMint.xcodeproj">
